@@ -1,0 +1,136 @@
+a<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Volume de chuva acumulada por ano (2016 a 2025) - Fazenda Carnaúba - Taperoá - PB</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js"></script>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #1c1a18;
+    color: #ede6da;
+    font-family: -apple-system, sans-serif;
+  }
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 32px 24px 48px;
+  }
+  h1 {
+    font-size: clamp(22px, 3.5vw, 32px);
+    line-height: 1.25;
+    margin: 0 0 24px;
+  }
+  #chart {
+    width: 100%;
+    height: 520px;
+  }
+  footer {
+    margin-top: 20px;
+    color: #a79c8c;
+    font-size: 12.5px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Volume de chuva acumulada por ano (2016 a 2025) — Fazenda Carnaúba, Taperoá – PB</h1>
+
+  <div id="chart"></div>
+
+  <footer>
+    Dados: medições pluviométricas da Fazenda Carnaúba, Taperoá – PB (2013–2026, parcial)
+  </footer>
+</div>
+
+<script>
+const rawData = [
+  {ano: 2013, total: 280.0},
+  {ano: 2014, total: 404.6},
+  {ano: 2015, total: 386.7},
+  {ano: 2016, total: 295.0},
+  {ano: 2017, total: 211.5},
+  {ano: 2018, total: 764.8},
+  {ano: 2019, total: 497.9},
+  {ano: 2020, total: 591.3},
+  {ano: 2021, total: 388.5},
+  {ano: 2022, total: 938.6},
+  {ano: 2023, total: 465.6},
+  {ano: 2024, total: 378.2},
+  {ano: 2025, total: 528.5},
+  {ano: 2026, total: 341.9}
+];
+
+const data = rawData.filter(d => d.ano >= 2016 && d.ano <= 2025);
+const anos = data.map(d => d.ano);
+const totais = data.map(d => d.total);
+const media = totais.reduce((a, b) => a + b, 0) / totais.length;
+
+const chart = echarts.init(document.getElementById('chart'));
+
+chart.setOption({
+  backgroundColor: 'transparent',
+  grid: { left: 85, right: 85, top: 30, bottom: 80 },
+  tooltip: {
+    trigger: 'axis',
+    axisPointer: { type: 'shadow' },
+    backgroundColor: '#2a2621',
+    borderColor: '#453f36',
+    textStyle: { color: '#ede6da' },
+    formatter: (params) => {
+      const p = params[0];
+      return `${p.axisValue}: <b>${p.value.toFixed(1)} mm</b>`;
+    }
+  },
+  xAxis: {
+    type: 'category',
+    data: anos,
+    axisLine: { lineStyle: { color: '#453f36' } },
+    axisLabel: { color: '#a79c8c' }
+  },
+  yAxis: {
+    type: 'value',
+    name: 'Volume (mm)',
+    nameTextStyle: { color: '#a79c8c' },
+    axisLine: { show: false },
+    axisLabel: { color: '#a79c8c' },
+    splitLine: { lineStyle: { color: '#332f28', type: 'dashed' } }
+  },
+  dataZoom: [
+    { type: 'inside', xAxisIndex: 0, start: 0, end: 100 },
+    {
+      type: 'slider',
+      xAxisIndex: 0,
+      start: 0,
+      end: 100,
+      bottom: 8,
+      height: 20,
+      borderColor: '#453f36',
+      backgroundColor: '#201d1a',
+      fillerColor: 'rgba(95,184,214,0.15)',
+      handleStyle: { color: '#5fb8d6' },
+      textStyle: { color: '#a79c8c' }
+    }
+  ],
+  series: [{
+    name: 'Chuva acumulada',
+    type: 'bar',
+    data: totais,
+    itemStyle: { color: '#5fb8d6', borderRadius: [6, 6, 0, 0] },
+    markLine: {
+      symbol: 'none',
+      silent: true,
+      lineStyle: { color: '#a79c8c', type: 'dashed' },
+      label: { color: '#a79c8c', formatter: 'média {c} mm' },
+      data: [{ yAxis: media }]
+    }
+  }]
+});
+
+window.addEventListener('resize', () => chart.resize());
+</script>
+</body>
+</html>
